@@ -15,6 +15,10 @@ use App\Http\Controllers\AuthController;
 */
 
 Route::get('/', function () {
+    return view('landing');
+});
+
+Route::get('/home', function () {
     return view('todo-home');
 });
 

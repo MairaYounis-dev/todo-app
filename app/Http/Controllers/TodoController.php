@@ -10,10 +10,32 @@ class TodoController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $todos = Todo::all();
-        return view('todos', compact('todos'));
+        $query = Todo::query()->where('user_id', auth()->id());
+
+        // Search by title
+        if ($request->filled('q')) {
+            $q = $request->get('q');
+            $query->where('title', 'like', "%{$q}%");
+        }
+
+        // Filter by status
+        $status = $request->get('status');
+        if ($status === 'active') {
+            $query->where('is_completed', 0);
+        } elseif ($status === 'completed') {
+            $query->where('is_completed', 1);
+        }
+
+        $todos = $query->orderBy('created_at', 'desc')->get();
+
+        // counts for sidebar
+        $countsAll = Todo::where('user_id', auth()->id())->count();
+        $countsActive = Todo::where('user_id', auth()->id())->where('is_completed', 0)->count();
+        $countsCompleted = Todo::where('user_id', auth()->id())->where('is_completed', 1)->count();
+
+        return view('todos', compact('todos', 'countsAll', 'countsActive', 'countsCompleted'));
     }
 
     /**

@@ -1,22 +1,36 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <!-- Required meta tags -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+@extends('app')
+@section('title','Welcome')
+@section('content')
 
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+<div class="min-h-[90vh] flex flex-col justify-between">
+    <!-- Hero Section -->
+    <div class="py-12 md:py-20">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-12">
+                <div class="inline-block px-4 py-2 mb-6 bg-slate-100 dark:bg-slate-800 rounded-full">
+                    <span class="text-sm font-medium text-slate-600 dark:text-slate-300">Welcome to TaskFlow</span>
+                </div>
+                <h1 class="text-6xl md:text-7xl font-black leading-tight mb-6 text-slate-900 dark:text-white">
+                    Work smarter,<br/>ship faster
+                </h1>
+                <p class="text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto mb-8 leading-relaxed">
+                    A clean, focused task management experience built for teams and individuals. Organize your work, track progress, and ship with confidence.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="{{ route('register-user') }}" class="px-8 py-4 rounded-lg btn-primary font-semibold transition-colors hover:bg-slate-800 active:bg-slate-900">
+                        Get Started — It's Free
+                    </a>
+                    <a href="{{ route('todos.index') }}" class="px-8 py-4 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold border border-slate-200 dark:border-slate-700 transition-colors hover:bg-slate-200 dark:hover:bg-slate-700">
+                        Explore Dashboard
+                    </a>
+                </div>
+            </div>
 
-    <title>Todo App</title>
-</head>
-<body>
-<h3>Welcome to Todo App. Here you can 'Create', 'Edit', 'Delete' todos</h3>
-<a href="{{route('todos.index')}}">Go to Todo App</a>
+           
+        </div>
+    </div>
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+</div>
 
-</body>
-</html>
+@endsection

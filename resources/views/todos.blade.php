@@ -1,131 +1,98 @@
 @extends('app')
-<!doctype html>
-<html lang="en">
-<head>
-    <!-- Required meta tags -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+@section('title','Todos')
+@section('content')
+<div class="md:flex md:gap-6">
+  @include('components.sidebar')
 
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-
-    <title>Todo App</title>
-
-</head>
-<body>
-
-    <nav class="navbar navbar-light navbar-expand-lg mb-5" style="background-color: #e3f2fd;">
-        <div class="container">
-            <a class="navbar-brand mr-auto" href="#">Todo App</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav">
-                    @guest
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('login') }}">Login</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('register-user') }}">Register</a>
-                    </li>
-                    @else
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('signout') }}">Logout</a>
-                    </li>
-                    @endguest
-                </ul>
-            </div>
-        </div>
-    </nav>
-
-<div class="row justify-content-center mt-5">
-    <div class="col-lg-6">
-        @if(session()->has('success'))
-            <div class="alert alert-success">
-                {{ session()->get('success') }}
-            </div>
-        @endif
-
-        @if ($errors->any())
-            @foreach ($errors->all() as $error)
-                <div class="alert alert-danger">
-                    {{$error}}
-                </div>
-            @endforeach
-        @endif
+  <div class="flex-1">
+    <div class="mb-6 flex items-center justify-between gap-4">
+      <h2 class="text-2xl font-semibold">Hello, {{ auth()->user()->name }}</h2>
+      <div class="flex items-center gap-3">
+        <form class="flex items-center" method="GET" action="{{ route('todos.index') }}">
+          <input type="search" name="q" value="{{ request('q') }}" placeholder="Search todos..." class="px-3 py-2 rounded-md border focus:ring-2 focus:ring-indigo-200" />
+          @if(request('status'))
+            <input type="hidden" name="status" value="{{ request('status') }}" />
+          @endif
+        </form>
+      </div>
     </div>
-</div>
 
-<div class="text-center mt-5">
-    <h2>Hello <strong>{{ auth()->user()->name }}</strong>, these are your todos</h2>
-    <h2>Add Todo</h2>
-
-    <form class="row g-3 justify-content-center" method="POST" action="{{route('todos.store')}}">
+    <div class="bg-white dark:bg-slate-800 rounded-lg shadow p-4 mb-6">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-semibold">Quick Add</h3>
+      </div>
+        <form method="POST" action="{{ route('todos.store') }}" class="flex gap-3">
         @csrf
-        <div class="col-6">
-            <input type="text" class="form-control" name="title" placeholder="Title">
-        </div>
-        <div class="col-auto">
-            <button type="submit" class="btn btn-primary mb-3">Submit</button>
-        </div>
-    </form>
-</div>
-
-<div class="text-center">
-    <h2>All Todos</h2>
-    <div class="row justify-content-center">
-        <div class="col-lg-6">
-
-            <table class="table table-bordered">
-                <thead>
-                <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">Name</th>
-                    <th scope="col">Created at</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Action</th>
-                </tr>
-                </thead>
-                <tbody>
-
-                @php $counter=1; @endphp
-
-                @foreach($todos as $todo)
-				 @if(auth()->user()->id == $todo->user_id)
-                    <tr>
-                        <th>{{$counter}}</th>
-                        <td>{{$todo->title}}</td>
-                        <td>{{$todo->created_at}}</td>
-                        <td>
-                            @if($todo->is_completed)
-                                <div class="badge bg-success">Completed</div>
-                            @else
-                                <div class="badge bg-warning">Not Completed</div>
-                            @endif
-                        </td>
-                        <td>
-                            <a href="{{route('todos.edit',['todo'=>$todo->id])}}"><i class="fas fa-solid fa-pen-to-square"></i></a>
-                            <a href="{{route('todos.destroy',['todo'=>$todo->id])}}"><i class="fas fa-solid fa-trash-can onclick="delete()"></i></a>
-                        </td>
-                    </tr>
-				@endif
-
-                    @php $counter++; @endphp
-
-                @endforeach
-                </tbody>
-            </table>
-        </div>
+        <input type="text" name="title" placeholder="Add a new todo" class="flex-1 px-3 py-2 rounded-md border" />
+         <button class="px-4 py-2 rounded-md bg-slate-700 text-white">Add</button>
+      </form>
     </div>
+
+    @if($todos->isEmpty())
+      <div class="text-center py-12">
+        <img src="https://undraw.co/illustrations/illustration.svg" class="mx-auto mb-4 max-w-xs" alt="empty" />
+        <h3 class="text-lg font-semibold">No tasks yet</h3>
+        <p class="text-sm text-slate-500">Create your first task to get started.</p>
+      </div>
+    @else
+      <ul class="space-y-3">
+        @foreach($todos as $todo)
+            @include('components.todo-item',['todo'=>$todo])
+        @endforeach
+      </ul>
+    @endif
+  </div>
 </div>
 
+@component('components.modal', ['id' => 'add-task'])
+  <h4 class="text-lg font-semibold mb-3">Add New Task</h4>
+  <form method="POST" action="{{ route('todos.store') }}" x-data="{loading:false}">
+    @csrf
+    <div class="mb-3">
+      <label class="text-sm text-slate-600">Title</label>
+        <div>
+          <h2 class="text-2xl font-semibold">Hello, {{ auth()->user()->name }}</h2>
+          <p class="text-sm text-slate-400">Here's what's happening with your tasks</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <form class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg px-3 py-2" method="GET">
+            <svg class="w-5 h-5 text-slate-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35"></path></svg>
+            <input type="search" name="q" placeholder="Search todos..." class="bg-transparent outline-none text-sm" />
+          </form>
+        </div>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow p-4 mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-4 rounded-xl bg-slate-100">
+          <h4 class="text-sm text-slate-500">Tasks</h4>
+          <div class="text-2xl font-bold">{{ $todos->count() }}</div>
+        </div>
+        <div class="p-4 rounded-xl bg-white dark:bg-slate-700">
+          <h4 class="text-sm text-slate-500">Completed</h4>
+          <div class="text-2xl font-bold">{{ $todos->where('is_completed',1)->count() }}</div>
+        </div>
+        <div class="p-4 rounded-xl bg-white dark:bg-slate-700">
+          <h4 class="text-sm text-slate-500">Pending</h4>
+          <div class="text-2xl font-bold">{{ $todos->where('is_completed',0)->count() }}</div>
+        </div>
+      </div>
 
-@yield('content')
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow p-4 mb-6">
+        </select>
+      </div>
+      <div>
+        <label class="text-sm text-slate-600">Due date</label>
+        <input type="date" name="due_date" class="w-full px-3 py-2 rounded-md border mt-1" />
+      </div>
+    </div>
+    <div class="flex justify-end gap-3">
+      <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-modal',{detail:''}))" class="px-4 py-2 rounded-md border">Cancel</button>
+      <button type="submit" x-on:click="loading=true" class="btn-primary">Add Task</button>
+    </div>
+  </form>
+@endcomponent
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+@endsection
 
 <script>
 $(document).on('click', '.button', function (e) {
